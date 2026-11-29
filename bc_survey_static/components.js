@@ -118,6 +118,10 @@ function startSuggestions(word, path) {
   }
 }
 
+function toNum(s) {
+  return Number(s.slice(0, -2));
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   for (let acc of document.getElementsByClassName('accordion')) {
     acc.addEventListener('click', function() {
@@ -139,8 +143,14 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   for (let x of document.querySelectorAll('form.confirm-submit')) {
     x.addEventListener('submit', function(e) {
-      const title = x.getAttribute('data-target');
-      const prompt = (title === null) ? 'Are you sure you want to delete your comment?' : 'Are you sure you want to delete your nomination "' + document.querySelector(title).getAttribute('data-label') + '"?';
+      const
+        title = x.getAttribute('data-target'),
+        prompt = (
+          (title === null) ? (
+            'Are you sure you want to delete your ' + x.getAttribute('data-type') + '?'
+          )
+          : 'Are you sure you want to delete your nomination "' + document.querySelector(title).getAttribute('data-label') + '"?'
+        );
       if (!confirm(prompt)) {
         e.preventDefault();
       }
@@ -159,6 +169,82 @@ document.addEventListener('DOMContentLoaded', function() {
     for (let e of document.getElementsByClassName('re-nominate-only')) {
       e.style.display = 'block';
       e.style.visibility = 'visible';
+    }
+  }
+
+  const trigger = document.getElementById('dropdown-trigger');
+
+  trigger.addEventListener('click', function() {
+    for (let a of document.querySelectorAll('.nav-link:not(#dropdown-trigger)')) {
+      a.classList.toggle('shown-nav-link');
+    }
+  });
+
+   document.addEventListener('click', function(event) {
+    if (event.target !== trigger && !trigger.contains(event.target)) {
+      for (let a of document.querySelectorAll('.nav-link:not(#dropdown-trigger)')) {
+        if (a.classList.contains('shown-nav-link')){
+          a.classList.remove('shown-nav-link');
+        }
+      }
+    }
+  });
+
+  function setTriggerRight() {
+    document.body.style.setProperty(
+      '--trigger-right',
+      -19 - Math.max(
+        toNum(
+          getComputedStyle(
+            document.getElementById('navbar-content')
+          ).marginRight
+        ),
+        toNum(
+          getComputedStyle(
+            document.getElementById('dropdown-trigger')
+          ).paddingRight)
+      ) + 'px'
+    );
+  }
+
+  setTriggerRight();
+  addEventListener('resize', setTriggerRight);
+
+  if (userTimeZone === null) {
+    const form = document.getElementById('event-form');
+    if (form !== null) {
+      document.getElementById('id_which_tz_0').checked = true;
+      document.getElementById('which_tz_container').style.display = 'none';
+    }
+  } else {
+    for (let l of document.getElementsByTagName('label')) {
+      l.innerHTML = l.innerHTML.replaceAll('{{ userTimeZone }}', userTimeZone);
+    }
+  }
+
+  const initialValues = {};
+  let thisVal;
+
+  for (let s of document.getElementsByClassName('no-repeat')) {
+    thisVal = s.getAttribute('data-label');
+
+    if (thisVal in initialValues) {
+      if (initialValues[thisVal] === s.innerHTML) {
+        s.classList.add('to-remove');
+      }
+    } else {
+      initialValues[thisVal] = s.innerHTML;
+    }
+  }
+
+  let elem;
+
+  while (true) {
+    elem = document.querySelector('.to-remove');
+    if (elem === null) {
+      break;
+    } else {
+      elem.remove();
     }
   }
 });
